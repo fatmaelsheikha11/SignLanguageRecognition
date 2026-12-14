@@ -1,4 +1,3 @@
-
 # Dataset
 [ASL Alphabet (Kaggle, grassknoted)]
 - 24 static letters (J and Z are excluded because they require motion).
@@ -13,9 +12,9 @@ Each training image gets 5 extra versions:
 - Gaussian noise (mean 0, standard deviation 20)
 
 
- Split train 1200 per letter -> 28,800  
+ Split train 1200 per letter -> 28,800 total
 
- Split test 50 per letter -> 1,200
+ Split test 50 per letter -> 1,200 total
 
 
 # Preprocessing
