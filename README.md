@@ -6,8 +6,7 @@
 - Dataset Split: Training and Testing.
 
 1. Image Preprocessing
-- The preprocessing module prepares images before they are used in the dataset.
-- Image Cropping: Removes 3 pixels from each border to eliminate unnecessary edges.
+- Image Cropping: Removes 5 pixels from each border to eliminate the blue edges.
 - Image Resizing: Resizes all images to 200 × 200 pixels.
 - Gaussian Blur: Reduces unwanted image noise and smooths the image.
 - Sharpening: Enhances image details and edges using a sharpening kernel.
@@ -18,13 +17,13 @@
 - Extracts selected images from the original dataset.
 - Divides the images into training and testing sets.
 - Organizes images into separate folders according to their alphabet labels.
-- Applies preprocessing to the training& testing images.
+- Applies preprocessing to the training & testing pixels.
 - Applies data augmentation to the training images.
 - Dataset Splitting
    - The dataset is divided as 
-   - train _dataset we split 1200 images per letter -> 28,800 images.
-   - train _dataset  we split 50 images per letter -> 1,200 images.
-   - The images are selected at regular intervals from the original dataset.
+       - train _dataset we split 1200 images per letter -> 28,800 images.
+       - train _dataset  we split 50 images per letter -> 1,200 images.
+       - The images are selected at regular intervals from the original dataset.
 
 3. Data Augmentation
 - Data augmentation is applied to the training dataset to increase image diversity and help the model generalize better.
