@@ -20,10 +20,9 @@
 - Applies preprocessing to the training & testing pixels.
 - Applies data augmentation to the training images.
 - Dataset Splitting
-   - The dataset is divided as 
-       - train _dataset we split 1200 images per letter -> 28,800 images.
-       - train _dataset  we split 50 images per letter -> 1,200 images.
-       - The images are selected at regular intervals from the original dataset.
+   - train _dataset we split 1200 images per letter -> 28,800 images in train dataset.
+   - train _dataset  we split 50 images per letter -> 1,200 images in test dataset.
+   - The images are selected at regular intervals from the original dataset.
 
 3. Data Augmentation
 - Data augmentation is applied to the training dataset to increase image diversity and help the model generalize better.
