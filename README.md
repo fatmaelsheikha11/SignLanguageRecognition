@@ -1,7 +1,7 @@
 # American Sign Language (ASL) Recognition
 # Dataset
-- The dataset contains images representing 24 static ASL alphabet classes.
-- Classes: A–Z, (excluding J and Z because they require motion).
+- The dataset contains images representing 24 static ASL alphabet labels from ASL-Alphabet kaggle.
+- Labels: A–Z (excluding J and Z because they require motion).
 - Image Size: 200 × 200 pixels
 - Dataset Split: Training and Testing.
 
@@ -20,7 +20,7 @@
 - Applies preprocessing to the training & testing pixels.
 - Applies data augmentation to the training images.
 - Dataset Splitting
-   - train _dataset we split 1200 images per letter -> 28,800 images in train dataset.
+   - Train _dataset we split 1200 images per letter -> 28,800 images in train dataset.
    - train _dataset  we split 50 images per letter -> 1,200 images in test dataset.
    - The images are selected at regular intervals from the original dataset.
 
@@ -35,9 +35,9 @@
      - Left Rotation.
      - Right Rotation.
      - Bright.
-     - dark.
+     - Dark.
      - Gaussian Noise.
 
  # libraries used 
- - Python,OpenCV,NumPy,Matplotlib,OS,Shutil,
+ - Python,OpenCV,NumPy,Matplotlib,OS,Shutil.
 
