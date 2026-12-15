@@ -32,7 +32,6 @@
    - Brightness Adjustment
    - Creates brighter and darker versions.
    - Gaussian Noise
-   - Adds random Gaussian noise to images.
    - Each original training image generates five augmented versions:
      - Left Rotation.
      - Right Rotation.
