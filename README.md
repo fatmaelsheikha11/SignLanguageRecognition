@@ -10,28 +10,6 @@ Image Size: 200 × 200 pixels
 Dataset Split: Training and Testing.
 Dataset Structure
 
-After running the dataset preparation script, the following structure is generated:
-
-Project/
-│
-├── preprocess.py
-├── dataset.py
-│
-├── asl_alphabet_train/
-│
-└── dataset/
-    ├── train/
-    │   ├── A/
-    │   ├── B/
-    │   ├── C/
-    │   └── ...
-    │
-    └── test/
-        ├── A/
-        ├── B/
-        ├── C/
-        └── ...
-
 1. Image Preprocessing
 - The preprocessing module prepares images before they are used in the dataset.
 - Image Cropping: Removes 3 pixels from each border to eliminate unnecessary edges.
