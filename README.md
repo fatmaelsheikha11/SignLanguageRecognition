@@ -2,7 +2,7 @@
 # Dataset
 - The dataset contains images representing 24 static ASL alphabet labels from ASL-Alphabet kaggle.
 - Labels: A–Z (excluding J and Z because they require motion).
-- Image Size: 200 × 200 pixels
+- Image Size: 200 × 200 pixels.
 - Dataset Split: Training and Testing.
 
 1. Image Preprocessing
