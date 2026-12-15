@@ -1,14 +1,9 @@
 # American Sign Language (ASL) Recognition
-
 # Dataset
-
-The dataset contains images representing 24 static ASL alphabet classes.
-
-Classes: A–Z, (excluding J and Z because they require motion).
-Image Format: JPG
-Image Size: 200 × 200 pixels
-Dataset Split: Training and Testing.
-Dataset Structure
+- The dataset contains images representing 24 static ASL alphabet classes.
+- Classes: A–Z, (excluding J and Z because they require motion).
+- Image Size: 200 × 200 pixels
+- Dataset Split: Training and Testing.
 
 1. Image Preprocessing
 - The preprocessing module prepares images before they are used in the dataset.
