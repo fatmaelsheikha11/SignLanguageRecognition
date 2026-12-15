@@ -34,11 +34,11 @@
    - Gaussian Noise
    - Adds random Gaussian noise to images.
    - Each original training image generates five augmented versions:
-      - Left Rotation.
-      - Right Rotation.
-      - Bright.
-      - dark.
-      - Gaussian Noise.
+     - Left Rotation.
+     - Right Rotation.
+     - Bright.
+     - dark.
+     - Gaussian Noise.
 
  # libraries used 
  - Python,OpenCV,NumPy,Matplotlib,OS,Shutil,
