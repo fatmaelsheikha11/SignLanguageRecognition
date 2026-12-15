@@ -17,7 +17,7 @@
 - Extracts selected images from the original dataset.
 - Divides the images into training and testing sets.
 - Organizes images into separate folders according to their alphabet labels.
-- Applies preprocessing to the training & testing pixels.
+- Applies preprocessing to the training & testing dataset.
 - Applies data augmentation to the training images.
 - Dataset Splitting
    - Train _dataset we split 1200 images per letter -> 28,800 images in train dataset.
