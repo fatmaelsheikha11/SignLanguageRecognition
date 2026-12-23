@@ -38,7 +38,7 @@
      - Dark.
      - Gaussian Noise.
 
-## 4. Hand Segmentation (Person 2)
+## Hand Segmentation (Person 2)
 
 - Hand segmentation is applied to extract the hand from each sign language image using classical computer vision techniques without deep learning.
 - The process generates a binary mask for each image, separating the hand from the background.
