@@ -1,0 +1,7 @@
+features,mean_accuracy,std
+sobel,0.9335,0.0062
+shape+sobel,0.9419,0.0044
+prewitt,0.9340,0.0064
+shape+prewitt,0.9418,0.0051
+canny,0.9256,0.0056
+shape+canny,0.9400,0.0037

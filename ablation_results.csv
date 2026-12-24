@@ -1,0 +1,14 @@
+features,mean_accuracy,std
+shape,0.8699,0.0046
+chain_abs,0.5257,0.0073
+chain_diff,0.1547,0.0062
+glcm,0.4335,0.0051
+fingers,0.2856,0.0097
+grid,0.9335,0.0062
+shape+chain_abs,0.9025,0.0034
+shape+chain_diff,0.8656,0.0047
+shape+glcm,0.8933,0.0042
+shape+fingers,0.8725,0.0039
+shape+grid,0.9419,0.0044
+shape+grid+fingers,0.9429,0.0050
+shape+chain_abs+chain_diff+glcm+fingers+grid,0.9471,0.0039
