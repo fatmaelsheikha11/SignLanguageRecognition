@@ -82,3 +82,45 @@
 
 ### Libraries and Tools Used
 - Python, Google Colab, OpenCV, Matplotlib, NumPy, Scikit-image, OS, Zipfile, Time, Shutil.
+
+## Shape Feature Extraction (Person 3)
+
+- Extracts a **23-element `float32` shape feature vector** from each binary hand mask (`0/255`), returning all zeros for empty or failed masks (`area < 50` pixels).
+
+### The 23 Features
+1. **Contour-free area, bounding box & internal boundary:** `area_ratio`, `aspect_ratio`, `extent`, `boundary_ratio`
+2. **Convex hull & convex difference:** `solidity`, `convex_diff_ratio`, `concavity_count` (components > 2% of hull area), `largest_concavity_ratio`
+3. **Hole filling:** `hole_count` (holes > 0.5% of hand area), `hole_area_ratio`
+4. **Skeleton & hit-or-miss:** `endpoint_count`, `skeleton_length_ratio`
+5. **Moments:** `centroid_x_rel`, `centroid_y_rel`, `orient_cos`, `orient_sin` (double-angle weighted by elongation strength), `nu20`, `nu11`, `nu02`, `nu30`, `nu21`, `nu12`, `nu03`
+
+### Tools Used
+- **Methods:** Contour-free area and tight bounding box, morphological internal boundary (3×3 cross erosion on padded crop), convex hull, convex difference, 8-connected components, hole filling, skeletonization, hit-or-miss transform (8 endpoint kernels), and spatial/central/normalized image moments.
+- **Libraries:** Python, OpenCV (`cv2`), NumPy, SciPy (`ndimage`), scikit-image (`morphology`), Matplotlib.
+
+### How to Run
+```powershell
+.venv\Scripts\python.exe extract_features.py
+.venv\Scripts\python.exe plot_features.py
+```
+`extract_features.py` automatically unzips `segmentation_masks_train_test.zip` into `segmentation_masks/` if it is not already extracted.
+
+### Outputs
+- `shape_features.npz` — keys: `feature_names` (`23`), `X_train` `(28800, 23)` with `308` empty masks, `y_train`, `names_train`, `X_test` `(1200, 23)` with `4` empty masks, `y_test`, `names_test`.
+- `solidity_per_letter.png` — boxplot of training-set solidity per ASL letter (excluding empty masks).
+- `feature_steps.png` — visual check of mask, convex difference, holes, and skeleton for sample `B`, `C`, `F`, `V` masks.
+
+### Usage for Person 5
+```python
+import numpy as np
+from features import FEATURE_NAMES, shape_features
+
+# Single 2-D uint8 binary mask (0/255) -> float32 array of shape (23,)
+vec = shape_features(mask)
+
+# Precomputed dataset features
+data = np.load("shape_features.npz")
+feature_names = list(data["feature_names"])
+X_train, y_train, names_train = data["X_train"], data["y_train"], data["names_train"]
+X_test, y_test, names_test = data["X_test"], data["y_test"], data["names_test"]
+```
