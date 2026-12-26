@@ -1,4 +1,0 @@
-Model,Tuning CV Acc (%),Best Params,Time (min)
-SVM,91.61,"{'clf__kernel': 'rbf', 'clf__gamma': 0.001, 'clf__C': 50}",2.14
-KNN,89.89,"{'clf__weights': 'distance', 'clf__n_neighbors': 3, 'clf__metric': 'manhattan'}",0.45
-RandomForest,89.14,"{'clf__n_estimators': 300, 'clf__min_samples_split': 2, 'clf__max_depth': 20}",9.63
