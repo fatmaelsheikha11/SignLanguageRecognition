@@ -110,6 +110,29 @@
 - `solidity_per_letter.png` — boxplot of training-set solidity per ASL letter (excluding empty masks).
 - `feature_steps.png` — visual check of mask, convex difference, holes, and skeleton for sample `B`, `C`, `F`, `V` masks.
 
+## Feature Extraction (Person 4)
+
+160 features per image: chain code histograms (8 + 8), GLCM (12),
+finger features (4) and a Sobel gradient grid (128).
+
+| File | Purpose |
+| --- | --- |
+| `contour_features.py` | Builds `contour_features.npz` |
+| `ablation.py` | Ablation study, writes `ablation_results.csv` |
+| `edge_comparison.py` | Sobel vs Prewitt vs Canny |
+| `orb_features.py` | ORB + Bag of Visual Words experiment (not in the final features) |
+
+Run after extracting the image and mask archives into
+`images_train/`, `images_test/` and `segmentation_masks/`:
+
+```
+python contour_features.py
+python ablation.py
+```
+
+5-fold GroupKFold accuracy on the training set: 86.99% with the shape
+features alone, 94.71% with the shape and contour features together.
+The test set was not used.
 ### Usage for Person 5
 ```python
 import numpy as np
