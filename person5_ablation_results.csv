@@ -1,7 +1,0 @@
-Feature Set,Num Features,CV Mean Acc (%),CV Std (%)
-ALL (Shape + Contour + ORB),283,96.44,0.16
-Shape + Contour,183,95.27,0.27
-Contour only,160,94.47,0.29
-Shape + ORB,123,89.76,0.24
-Shape only,23,76.97,0.51
-ORB only,100,74.92,0.38
