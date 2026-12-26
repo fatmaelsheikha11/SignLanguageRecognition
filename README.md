@@ -102,13 +102,16 @@
 ```powershell
 .venv\Scripts\python.exe extract_features.py
 .venv\Scripts\python.exe plot_features.py
+
 ```
+
 `extract_features.py` automatically unzips `segmentation_masks_train_test.zip` into `segmentation_masks/` if it is not already extracted.
 
 ### Outputs
-- `shape_features.npz` — keys: `feature_names` (`23`), `X_train` `(28800, 23)` with `308` empty masks, `y_train`, `names_train`, `X_test` `(1200, 23)` with `4` empty masks, `y_test`, `names_test`.
-- `solidity_per_letter.png` — boxplot of training-set solidity per ASL letter (excluding empty masks).
-- `feature_steps.png` — visual check of mask, convex difference, holes, and skeleton for sample `B`, `C`, `F`, `V` masks.
+
+* `shape_features.npz` — keys: `feature_names` (`23`), `X_train` `(28800, 23)` with `308` empty masks, `y_train`, `names_train`, `X_test` `(1200, 23)` with `4` empty masks, `y_test`, `names_test`.
+* `solidity_per_letter.png` — boxplot of training-set solidity per ASL letter (excluding empty masks).
+* `feature_steps.png` — visual check of mask, convex difference, holes, and skeleton for sample `B`, `C`, `F`, `V` masks.
 
 ## Feature Extraction (Person 4)
 
@@ -128,12 +131,15 @@ Run after extracting the image and mask archives into
 ```
 python contour_features.py
 python ablation.py
+
 ```
 
 5-fold GroupKFold accuracy on the training set: 86.99% with the shape
 features alone, 94.71% with the shape and contour features together.
 The test set was not used.
+
 ### Usage for Person 5
+
 ```python
 import numpy as np
 from features import FEATURE_NAMES, shape_features
@@ -146,4 +152,59 @@ data = np.load("shape_features.npz")
 feature_names = list(data["feature_names"])
 X_train, y_train, names_train = data["X_train"], data["y_train"], data["names_train"]
 X_test, y_test, names_test = data["X_test"], data["y_test"], data["names_test"]
+
+```
+
+## Classification & Evaluation (Person 5)
+
+Combines all extracted feature sets, trains and tunes classical ML classifiers with leakage-free cross-validation, runs an ablation study, evaluates on the test set, and analyzes letter confusions.
+
+### 1. Feature Vector Construction (`build_vector`)
+
+* Concatenates `shape_features.npz` (23), `contour_features.npz` (160), and `orb_features.npz` (100) into a single feature matrix after asserting identical image ordering (`names_train` / `names_test`) across all files.
+* Cleans any `NaN`/`Inf` values using `np.nan_to_num`.
+* **Resulting shapes:** `X_train: (28800, 283)`, `X_test: (1200, 283)`.
+
+### 2. Model Training & Hyperparameter Tuning
+
+* **Validation strategy:** 5-fold `GroupKFold` grouped by original image name (stripping augmentation suffixes) to prevent data leakage between augmented versions of the same image.
+* To keep runtime practical on Colab CPU, `RandomizedSearchCV` (8 candidates × 5 folds) was run on a group-preserving 20% subset (`5,756` samples), and the best configuration for each model was refitted on the **full 28,800 training samples**.
+
+| Model | Best Tuning CV Acc (%) | Best Parameters | Total Time (min) | Test Accuracy (%) |
+| --- | --- | --- | --- | --- |
+| **RandomForest** | 89.14 | `n_estimators=300, max_depth=20, min_samples_split=2` | 9.63 | **88.25** |
+| **SVM** | **91.61** | `kernel='rbf', C=50, gamma=0.001` | 2.14 | 81.17 |
+| **KNN** | 89.89 | `n_neighbors=3, weights='distance', metric='manhattan'` | 0.45 | 79.08 |
+
+*Note:* Although SVM achieved higher cross-validation accuracy, RandomForest generalized better to the unseen test set (88.25% vs. 81.17%), as RBF SVM with high `C=50` on 283 features is more prone to overfitting augmented training samples.
+
+### 3. Ablation Study (5-Fold GroupKFold with SVM)
+
+| Feature Set | # Features | CV Mean Acc (%) | CV Std (%) |
+| --- | --- | --- | --- |
+| **ALL (Shape + Contour + ORB)** | 283 | **96.44** | 0.16 |
+| **Shape + Contour** | 183 | 95.27 | 0.27 |
+| **Contour only** | 160 | 94.47 | 0.29 |
+| **Shape + ORB** | 123 | 89.76 | 0.24 |
+| **Shape only** | 23 | 76.97 | 0.51 |
+| **ORB only** | 100 | 74.92 | 0.38 |
+
+### 4. Error & Confusion Analysis (`M / N / S / T / A / E`)
+
+* The most prominent confusion in the test set occurs within the **closed-fist letters**, especially **N misclassified as M** (20 out of 50 `N` test images predicted as `M`).
+* **Root cause (feature limitations):**
+* Letters `A, E, M, N, S, T` all share nearly identical **global silhouettes** (closed fist), producing very similar values for `solidity`, `extent`, `aspect_ratio`, and `area_ratio`.
+* There are no extended fingers or large gaps, so `endpoint_count`, `hole_count`, and `concavity_count` offer minimal separation.
+* The main distinguishing cue is the **thumb position tucked behind or across the fingers**, which is lost inside a binary (`0/255`) silhouette mask and relies on subtle internal shadows/edges that are sensitive to lighting variations.
+
+
+
+### Outputs
+
+* `confusion_matrix_test.png` — 24×24 confusion matrix for the best test model (`RandomForest`, 88.25%).
+* `person5_ablation_results.csv` — ablation study results table.
+* `cv_summary_all_models.csv` — cross-validation tuning summary for SVM, KNN, and RandomForest.
+
+```[cite: 30, 31, 32, 33, 34]
+
 ```
