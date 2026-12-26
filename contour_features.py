@@ -1,16 +1,14 @@
-"""Person 4 features: chain code, GLCM, fingers, gradient grid -> contour_features.npz"""
+
 import glob
 import os
 import zipfile
 
 import cv2
 import numpy as np
-from skimage.feature import graycomatrix, graycoprops
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 MASK_DIR = os.path.join(HERE, "segmentation_masks")
 
-# Week 9-10: direction of each step along the boundary
 direction_to_code = {(1, 0): 0, (1, -1): 1, (0, -1): 2, (-1, -1): 3,
                      (-1, 0): 4, (-1, 1): 5, (0, 1): 6, (1, 1): 7}
 
@@ -18,7 +16,6 @@ GROUPS = {"chain_abs": 8, "chain_diff": 8, "glcm": 12, "fingers": 4, "grid": 128
 FEATURE_NAMES = [f"{g}_{i}" for g, n in GROUPS.items() for i in range(n)]
 
 
-# ---------- Week 9-10: chain code ----------
 def eight_direction_chain_code(contour):
     points = contour[:, 0, :]
     if cv2.contourArea(contour, oriented=True) < 0:
@@ -37,33 +34,42 @@ def code_histogram(code):
     return np.bincount(code, minlength=8) / max(len(code), 1)
 
 
-# ---------- Week 9-10: GLCM ----------
 def glcm_entropy(glcm):
     safe = np.where(glcm > 0, glcm, 1)
     return -np.sum(glcm * np.log(safe), axis=(0, 1))
 
 
+def cooccurrence(q, dr, dc, levels=9):
+    """Symmetric table counting how often two gray levels are neighbours."""
+    h, w = q.shape
+    first = q[max(0, -dr):h - max(0, dr), max(0, -dc):w - max(0, dc)]
+    second = q[max(0, dr):h - max(0, -dr), max(0, dc):w - max(0, -dc)]
+    table = np.bincount(first.ravel().astype(int) * levels + second.ravel(),
+                        minlength=levels * levels).reshape(levels, levels)
+    return table + table.T
+
+
 def glcm_features(gray, mask):
     # hand pixels -> levels 1..8, background -> 0 (removed afterwards)
     q = np.where(mask > 0, gray // 32 + 1, 0).astype(np.uint8)
-    angles = [0, -np.pi / 4, -np.pi / 2, -3 * np.pi / 4]
-    g = graycomatrix(q, distances=[1], angles=angles, levels=9,
-                     symmetric=True, normed=False)
+    # neighbour offsets (row, column) for angles 0, -45, -90, -135
+    offsets = [(0, 1), (-1, 1), (-1, 0), (-1, -1)]
+    g = np.stack([cooccurrence(q, dr, dc) for dr, dc in offsets], axis=-1)
     g = g[1:, 1:].astype(float)
     g /= np.maximum(g.sum(axis=(0, 1), keepdims=True), 1)
-    return np.hstack([graycoprops(g, "contrast")[0],
-                      graycoprops(g, "homogeneity")[0],
-                      glcm_entropy(g)[0]])
+    i, j = np.indices(g.shape[:2])
+    squared = ((i - j) ** 2)[:, :, None]
+    return np.hstack([(g * squared).sum(axis=(0, 1)),          # contrast
+                      (g / (1 + squared)).sum(axis=(0, 1)),    # homogeneity
+                      glcm_entropy(g)])
 
 
-# ---------- Week 5: distance transform, opening, components ----------
 def finger_features(mask):
     padded = np.pad(mask, 1)
     distance = cv2.distanceTransform(padded, cv2.DIST_L2, 5)
     _, radius, _, centre = cv2.minMaxLoc(distance)     # palm centre
     area = cv2.countNonZero(padded)
 
-    # opening with a big ellipse keeps the palm; what is left are the fingers
     size = max(3, int(radius) | 1)
     kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (size, size))
     palm = cv2.morphologyEx(padded, cv2.MORPH_OPEN, kernel)
@@ -72,7 +78,6 @@ def finger_features(mask):
     parts = stats[1:, cv2.CC_STAT_AREA]
     parts = parts[parts > 0.02 * area]                 # ignore small pieces
 
-    # circle around the palm: how many parts of the hand does it cross?
     ring = np.zeros_like(padded)
     cv2.circle(ring, centre, int(1.7 * radius), 255, 2)
     crossings = cv2.connectedComponentsWithStats(cv2.bitwise_and(ring, padded))[0] - 1
@@ -81,11 +86,10 @@ def finger_features(mask):
                      parts.max() / area if len(parts) else 0, crossings])
 
 
-# ---------- Week 8 (Sobel) + Week 11 (orientation histogram) ----------
 def grid_features(gray, mask):
     hand = np.where(mask > 0, gray, 0).astype(np.uint8)
     h, w = hand.shape
-    side = max(h, w)                                    # pad to square
+    side = max(h, w)                                    
     square = np.zeros((side, side), np.uint8)
     top, left = (side - h) // 2, (side - w) // 2
     square[top:top + h, left:left + w] = hand
@@ -98,7 +102,7 @@ def grid_features(gray, mask):
     angle = np.degrees(np.arctan2(gy, gx)) % 180
 
     features = []
-    for row in range(0, 64, 16):                        # 4 x 4 cells
+    for row in range(0, 64, 16):                        
         for col in range(0, 64, 16):
             histogram, _ = np.histogram(angle[row:row + 16, col:col + 16], bins=8,
                                         range=(0, 180),
