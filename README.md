@@ -43,7 +43,7 @@ Recognizes 24 static ASL letters from a hand image using classical computer visi
      - Dark.
      - Gaussian Noise.
 
-## Hand Segmentation (Person 2)
+## Hand Segmentation 
 
 - Hand segmentation is applied to extract the hand from each sign language image using classical computer vision techniques without deep learning.
 - The process generates a binary mask for each image, separating the hand from the background.
@@ -88,7 +88,7 @@ Recognizes 24 static ASL letters from a hand image using classical computer visi
 ### Libraries and Tools Used
 - Python, Google Colab, OpenCV, Matplotlib, NumPy, Scikit-image, OS, Zipfile, Time, Shutil.
 
-## Shape Feature Extraction (Person 3)
+## Shape Feature Extraction 
 
 - Extracts a **23-element `float32` shape feature vector** from each binary hand mask (`0/255`), returning all zeros for empty or failed masks (`area < 50` pixels).
 
@@ -115,7 +115,7 @@ Recognizes 24 static ASL letters from a hand image using classical computer visi
 - `solidity_per_letter.png` — boxplot of training-set solidity per ASL letter (excluding empty masks).
 - `feature_steps.png` — visual check of mask, convex difference, holes, and skeleton for sample `B`, `C`, `F`, `V` masks.
 
-## Feature Extraction (Person 4)
+## Feature Extraction 
 
 160 features per image: chain code histograms (8 + 8), GLCM (12),
 finger features (4) and a Sobel gradient grid (128).
